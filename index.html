@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>POEF: Plan Once, Execute Fully: An Open-Loop Manifold-Aware SE(3) Diffusion Policy for Robotic Grasping</title>
+  <meta name="description" content="POEF: a manifold-aware SE(3) diffusion policy that plans a full grasp trajectory from one partial point cloud and executes it open-loop.">
+  <meta property="og:title" content="POEF: Plan Once, Execute Fully: An Open-Loop Manifold-Aware SE(3) Diffusion Policy for Robotic Grasping">
+  <meta property="og:description" content="An open-loop, manifold-aware SE(3) diffusion policy for robotic grasping. 72.3% / 56.3% grasp success on seen / unseen objects in simulation.">
+  <meta property="og:image" content="static/images/teaser_poster.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%230b1020'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='900' font-size='16' text-anchor='middle' fill='url(%23g)'%3EP%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top"><span class="grad">POEF</span></a>
+    <nav class="nav-links">
+      <a href="#video">Video</a>
+      <a href="#abstract">Abstract</a>
+      <a href="#method">Method</a>
+      <a href="#simulation">Simulation</a>
+      <a href="#real">Real Robot</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="wall" aria-hidden="true">
+    <video src="static/videos/wall.mp4" poster="static/images/wall_poster.jpg" autoplay muted loop playsinline></video>
+  </div>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="hero-inner">
+    <span class="pill"><span class="dot"></span>Under review · 2026</span>
+    <h1 class="title"><span class="grad">POEF</span></h1>
+    <p class="subtitle">Plan Once, Execute Fully</p>
+    <p class="tagline">An Open-Loop Manifold-Aware SE(3) Diffusion Policy for Robotic Grasping</p>
+
+    <p class="authors">Keerthi Vasan Murugan<span class="sep">·</span>Bijo Sebastian</p>
+    <p class="affil">Indian Institute of Technology Madras</p>
+
+    <div class="buttons">
+      <span class="btn disabled" title="Paper is under review">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5L14 3.5zM8 12h8v1.6H8zm0 3.5h8v1.6H8z"/></svg>
+        Paper <small>under review</small></span>
+      <span class="btn disabled" title="Code will be released after review">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
+        Code <small>coming soon</small></span>
+      <a class="btn primary" href="#video">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></svg>
+        Watch video</a>
+    </div>
+    <p class="wall-note">In the background: 48 POEF grasps, in simulation and on a real UR5, each planned in a single denoising pass.</p>
+  </div>
+</section>
+
+<main>
+
+  <!-- ============ TEASER ============ -->
+  <section class="block" id="video">
+    <div class="video-frame reveal">
+      <video src="static/videos/poef_teaser.mp4" poster="static/images/teaser_poster.jpg" controls muted loop playsinline preload="metadata" data-autoplay></video>
+    </div>
+    <p class="caption">One minute overview. <a href="static/videos/poef_teaser_1080p.mp4" download>Download in 1080p</a></p>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="block">
+    <div class="stats">
+      <div class="stat reveal"><div class="num"><span data-count="72.3" data-dec="1">72.3</span>%</div><div class="lbl">grasp success on <b>seen</b> objects</div><div class="sub">best diffusion baseline 29.1%</div></div>
+      <div class="stat reveal"><div class="num"><span data-count="56.3" data-dec="1">56.3</span>%</div><div class="lbl">grasp success on <b>unseen</b> objects</div><div class="sub">best diffusion baseline 6.3%</div></div>
+      <div class="stat reveal"><div class="num"><span data-count="1" data-dec="0">1</span><span class="of"> pass</span></div><div class="lbl">to plan the full SE(3) trajectory</div><div class="sub">then executed open-loop</div></div>
+    </div>
+  </section>
+
+  <!-- ============ ABSTRACT ============ -->
+  <section class="block narrow" id="abstract">
+    <p class="kicker">Abstract</p>
+    <h2>Open-loop grasping fails from geometric inconsistency, not from missing feedback.</h2>
+    <p>We present an open-loop grasping policy for generating full SE(3) grasp trajectories from partial point cloud observations, grounded in a single principle: <b>geometric consistency throughout the policy pipeline</b>. Existing diffusion-based visuomotor policies are predominantly deployed in a closed-loop manner, relying on iterative observation and re-planning at each execution step, as single-pass open-loop execution has generally yielded lower success rates. We argue that this performance gap stems not from the absence of feedback, but from geometrically inconsistent action representations and observation encodings, and that correcting this alone is sufficient to make open-loop trajectory generation reliable.</p>
+    <p>To address this, we enforce geometric structure in both the action and observation spaces. For trajectory generation, we model translations and rotations using decoupled diffusion processes in ℝ³ and SO(3), respectively, and adopt a clean-state prediction formulation that directly produces executable trajectories in a single denoising pass. For perception, we introduce a geometry-aware point cloud encoder that explicitly captures local surface orientation, curvature, and centroid-relative spatial structure. Extensive experiments demonstrate that the proposed policy significantly outperforms state-of-the-art diffusion policies in both grasp success rate and trajectory smoothness across seen and unseen objects. Ablation studies show that the SE(3)-consistent trajectory formulation is the primary contributor to robust open-loop execution, while the proposed encoder provides complementary improvements in smoothness and generalization. We further validate on a real robotic platform, demonstrating strong transfer to out-of-distribution objects without any real-world fine-tuning.</p>
+  </section>
+
+  <!-- ============ KEY IDEAS ============ -->
+  <section class="block">
+    <div class="ideas">
+      <article class="idea reveal">
+        <div class="idea-icon">ℝ³ × SO(3)</div>
+        <h3>SE(3)-consistent actions</h3>
+        <p>Translations and rotations are diffused separately: Gaussian noise in ℝ³ and isotropic Gaussian (IGSO(3)) noise on SO(3). Every intermediate sample stays a valid pose.</p>
+      </article>
+      <article class="idea reveal">
+        <div class="idea-icon">x̂₀</div>
+        <h3>Clean-state prediction</h3>
+        <p>The network predicts the clean trajectory directly, using geodesic interpolation on SO(3). This gives an executable trajectory in a single denoising pass.</p>
+      </article>
+      <article class="idea reveal">
+        <div class="idea-icon">PPF</div>
+        <h3>Geometry-aware encoder</h3>
+        <p>Point-pair features capture surface orientation, curvature and centroid-relative structure: tilt, coefficient of variation, distance to centroid and mean neighbour distance. They are aggregated into global, orientation and surface tokens that condition the policy.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ METHOD ============ -->
+  <section class="block" id="method">
+    <div class="narrow">
+      <p class="kicker">Method</p>
+      <h2>From one partial point cloud to a full grasp trajectory</h2>
+      <p>Given a partial object point cloud, POEF generates a complete end-effector grasp trajectory, including both position and orientation, in a single forward pass. The point cloud is first encoded into geometry-aware features that capture object shape and local surface structure. These features then condition a diffusion model that handles the translational and rotational parts of the trajectory separately. During training, grasp trajectories are corrupted with noise processes suited to position and to orientation. During inference, the model removes this noise to produce smooth, executable grasp trajectories.</p>
+    </div>
+    <figure class="figure-card reveal zoomable" data-full="static/images/method.png">
+      <img src="static/images/method.png" alt="POEF overview: point cloud conditioning, forward process in R3 and SO(3), reverse process with a U-Net, and open-loop SE(3) trajectory execution" loading="lazy">
+      <figcaption>Click to enlarge. (1) The partial point cloud is encoded with point-pair features into global, orientation and surface tokens. (2) Translations follow a DDPM forward process, rotations an IGSO(3) forward process. (3) A U-Net with separate translation and rotation encoders and decoders predicts the clean state. (4) The denoised SE(3) trajectory is executed open-loop.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ SIMULATION ============ -->
+  <section class="block" id="simulation">
+    <div class="narrow">
+      <p class="kicker">Simulation</p>
+      <h2>Higher success, smoother trajectories</h2>
+      <p>Experiments run in PyBullet with a Franka Panda. About 2.5k training demonstrations come from a trajectory optimization framework, covering varied object poses and orientations. Every method executes its trajectory <b>open-loop, in one pass</b>, and is evaluated on both training and unseen YCB objects.</p>
+    </div>
+
+    <div class="sim-grid">
+      <div class="card chart-card reveal">
+        <div class="chart-head">
+          <h3>Mean grasp success rate</h3>
+          <div class="seg" role="tablist" aria-label="Object split">
+            <button class="on" data-split="seen" role="tab" aria-selected="true">Seen objects</button>
+            <button data-split="unseen" role="tab" aria-selected="false">Unseen objects</button>
+          </div>
+        </div>
+        <div class="bars" id="bars"></div>
+        <p class="note">Mean SR (%) over 7 training objects and 6 unseen objects. Euler and 6D denote the baselines' rotation parameterisations.</p>
+      </div>
+      <div class="card media-card reveal">
+        <video src="static/videos/sim_grid.mp4" muted loop playsinline preload="metadata" data-autoplay></video>
+        <p class="note">POEF rollouts in simulation across YCB objects.</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card reveal">
+        <h3>Encoder ablation</h3>
+        <p class="note">Success rate (SR ↑), translational jerk (T ↓, m/s³) and angular jerk (A ↓, rad/s³).</p>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th rowspan="2">Encoder</th><th colspan="2">SR (%)</th><th colspan="2">T</th><th colspan="2">A</th></tr>
+              <tr><th>Train</th><th>Test</th><th>Train</th><th>Test</th><th>Train</th><th>Test</th></tr></thead>
+            <tbody>
+              <tr class="ours"><td>Ours</td><td><b>72</b></td><td>56</td><td>0.03</td><td><b>0.02</b></td><td><b>0.09</b></td><td><b>0.09</b></td></tr>
+              <tr><td>PointNet</td><td>0</td><td>0</td><td>0.07</td><td>0.07</td><td>0.19</td><td>0.19</td></tr>
+              <tr><td>IDP3</td><td>26</td><td>45</td><td>0.03</td><td>0.03</td><td>0.11</td><td>0.10</td></tr>
+              <tr><td>DP3</td><td>45</td><td><b>64</b></td><td>0.04</td><td>0.04</td><td>0.13</td><td>0.11</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Grasp-specific geometric features give the smoothest trajectories and complementary gains in generalisation. The SE(3) trajectory formulation is the main driver of open-loop success.</p>
+      </div>
+      <div class="card reveal">
+        <h3>Spatial generalisation</h3>
+        <div class="heat">
+          <img class="on" data-heat-img="sim" src="static/images/heatmap_sim.png" alt="Simulation success-rate heatmap over object positions; the training region is outlined in the centre" loading="lazy">
+        </div>
+        <p class="note">Success over object positions, with the training region outlined. Performance degrades smoothly away from the training workspace, and the policy still grasps successfully at several unseen locations.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ REAL WORLD ============ -->
+  <section class="block" id="real">
+    <div class="narrow">
+      <p class="kicker">Real robot</p>
+      <h2>It also runs on a real robot</h2>
+      <p>As a qualitative check, we ran the simulation-trained policy on a UR5e with a Robotiq 3F gripper and a RealSense D455. Below are rollouts on everyday objects, both inside the training workspace and at a few positions outside it.</p>
+    </div>
+
+    <div class="tabs reveal">
+      <div class="seg" role="tablist" aria-label="Real-robot rollouts">
+        <button class="on" data-tab="id" role="tab" aria-selected="true">Inside training workspace</button>
+        <button data-tab="ood" role="tab" aria-selected="false">Outside training workspace</button>
+      </div>
+      <div class="gallery on" data-panel="id">
+        <figure><video src="static/videos/real/id_pringles.mp4" muted loop playsinline preload="metadata" data-autoplay></video><figcaption>Pringles Can</figcaption></figure>
+        <figure><video src="static/videos/real/id_colin_bottle.mp4" muted loop playsinline preload="metadata" data-autoplay></video><figcaption>Colin Bottle</figcaption></figure>
+        <figure><video src="static/videos/real/id_cookie_box.mp4" muted loop playsinline preload="metadata" data-autoplay></video><figcaption>Cookie Box</figcaption></figure>
+        <figure><video src="static/videos/real/id_steel_tumbler.mp4" muted loop playsinline preload="metadata" data-autoplay></video><figcaption>Steel Tumbler</figcaption></figure>
+        <figure><video src="static/videos/real/id_rebar.mp4" muted loop playsinline preload="metadata" data-autoplay></video><figcaption>Rebar</figcaption></figure>
+        <figure><video src="static/videos/real/id_bowl.mp4" muted loop playsinline preload="metadata" data-autoplay></video><figcaption>Bowl</figcaption></figure>
+        <figure><video src="static/videos/real/id_oval_object.mp4" muted loop playsinline preload="metadata" data-autoplay></video><figcaption>Oval Object</figcaption></figure>
+        <figure><video src="static/videos/real/id_hollow_box.mp4" muted loop playsinline preload="metadata" data-autoplay></video><figcaption>Hollow Box</figcaption></figure>
+      </div>
+      <div class="gallery" data-panel="ood" hidden>
+        <figure><video src="static/videos/real/ood_pringles.mp4" muted loop playsinline preload="none" data-autoplay></video><figcaption>Pringles Can</figcaption></figure>
+        <figure><video src="static/videos/real/ood_steel_tumbler.mp4" muted loop playsinline preload="none" data-autoplay></video><figcaption>Steel Tumbler</figcaption></figure>
+        <figure><video src="static/videos/real/ood_oval_object.mp4" muted loop playsinline preload="none" data-autoplay></video><figcaption>Oval Object</figcaption></figure>
+        <figure><video src="static/videos/real/ood_colin_bottle.mp4" muted loop playsinline preload="none" data-autoplay></video><figcaption>Colin Bottle</figcaption></figure>
+        <figure><video src="static/videos/real/ood_bowl.mp4" muted loop playsinline preload="none" data-autoplay></video><figcaption>Bowl</figcaption></figure>
+        <figure><video src="static/videos/real/ood_cookie_box.mp4" muted loop playsinline preload="none" data-autoplay></video><figcaption>Cookie Box</figcaption></figure>
+        <figure><video src="static/videos/real/ood_hollow_box.mp4" muted loop playsinline preload="none" data-autoplay></video><figcaption>Hollow Box</figcaption></figure>
+        <figure><video src="static/videos/real/ood_rebar.mp4" muted loop playsinline preload="none" data-autoplay></video><figcaption>Rebar</figcaption></figure>
+      </div>
+      <p class="note center">Real UR5e rollouts at 2× speed.</p>
+    </div>
+
+    <figure class="card setup narrow-card reveal">
+      <h3>Setup</h3>
+      <img src="static/images/hardware_setup.png" alt="Hardware setup: UR5e arm with a Robotiq 3F gripper, a RealSense D455 camera and the object to grasp" loading="lazy">
+      <figcaption class="note">UR5e · Robotiq 3F gripper · RealSense D455.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ CONCLUSION ============ -->
+  <section class="block narrow">
+    <p class="kicker">Takeaways</p>
+    <ul class="takeaways">
+      <li>An SE(3)-consistent trajectory representation makes open-loop grasp generation reliable.</li>
+      <li>72.3% grasp success on seen and 56.3% on unseen objects in simulation, well above diffusion-policy baselines executed the same way. The same policy also runs on a real UR5e.</li>
+      <li>Ablations show the SE(3) formulation is the main source of the gains. The point-cloud encoder adds smoothness and generalisation on top.</li>
+    </ul>
+    <p class="note">Future work: cluttered and obstacle-rich scenes, robot-aware kinematic feasibility constraints during generation, and deployment across different manipulators.</p>
+  </section>
+
+  <!-- ============ CITATION ============ -->
+  <section class="block narrow" id="cite">
+    <p class="kicker">Citation</p>
+    <div class="bib">
+      <pre><code>BibTeX will be added after the review process.</code></pre>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>POEF · Plan Once, Execute Fully · Keerthi Vasan Murugan and Bijo Sebastian · 2026</p>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden><img alt=""></div>
+
+<script src="static/js/main.js"></script>
+</body>
+</html>
