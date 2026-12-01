@@ -68,7 +68,6 @@ b { font-weight: 650; }
 .scrim { position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse 55% 60% at 50% 48%, rgba(6, 10, 22, .80) 0%, rgba(6, 10, 22, .66) 55%, rgba(6, 10, 22, .42) 100%); }
 .hero .blobs { display: none; }
-.wall-note { margin: 34px auto 0; max-width: 560px; font-size: 13px; color: rgba(203, 213, 225, .75); }
 /* hero text sits on the tinted wall */
 .hero { color: #f1f5f9; }
 .hero .grad { background: linear-gradient(90deg, #38bdf8, #a78bfa); -webkit-background-clip: text; background-clip: text; }
